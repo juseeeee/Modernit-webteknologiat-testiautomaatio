@@ -22,7 +22,7 @@ export default function Varauslomake({ tila, paiva, onLuotu }) {
 
     /* Nopea tarkistus ennen pyyntoa; palvelin tarkistaa saman uudelleen. */
     if (varaaja.trim() === '') {
-      asetaVirheet(['Nimi puuttuu.']);
+      asetaVirheet(['Kirjoita varaajan nimi.']);
       return;
     }
     if (alku >= loppu) {
