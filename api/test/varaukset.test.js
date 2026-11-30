@@ -18,20 +18,11 @@ describe('onPaallekkain', () => {
   ])('V1: %s', (_, [a1, a2], [b1, b2], odotettu) => {
     expect(onPaallekkain(varaus(a1, a2), varaus(b1, b2))).toBe(odotettu);
   });
+});
 
-  describe('validoiVaraus', () => {
-    it('kelvollinen varaus ei tuota virheita', () => {
-        expect(validoiVaraus(varaus('10:00', '11:00'), tila)).toEqual([]);
-    });
-    it.each([
-    ['minuutti ennen aukeamista', '07:59', '09:00', false],
-    ['tasan aukeamisesta', '08:00', '09:00', true],
-    ['tasan sulkemiseen', '15:00', '16:00', true],
-    ['minuutin yli sulkemisajan', '15:00', '16:01', false],
-  ])('V7: %s', (_, alku, loppu, kelpaa) => {
-    expect(validoiVaraus(varaus(alku, loppu), tila).length === 0).toBe(kelpaa);
-  });
-
+describe('validoiVaraus', () => {
+  it('kelvollinen varaus ei tuota virheita', () => {
+    expect(validoiVaraus(varaus('10:00', '11:00'), tila)).toEqual([]);
   });
 
   it('V2: pelkat valilyonnit eivat kelpaa varaajaksi', () => {
@@ -42,6 +33,7 @@ describe('onPaallekkain', () => {
   it('V3: torjuu vaaran aikamuodon', () => {
     expect(validoiVaraus({ ...varaus('10:00', '11:00'), alku: '20.10.2026 10:00' }, tila)).toHaveLength(1);
   });
+
   it('V5: torjuu kaanteisen ajan', () => {
     expect(validoiVaraus(varaus('11:00', '10:00'), tila)).toEqual(['Loppuajan pitaa olla alkuajan jalkeen.']);
   });
@@ -57,6 +49,15 @@ describe('onPaallekkain', () => {
   it('V4: torjuu useamman paivan varauksen', () => {
     const yon_yli = { ...varaus('15:00', '16:00'), loppu: '2026-10-21T09:00' };
     expect(validoiVaraus(yon_yli, tila)).toContain('Varauksen pitaa alkaa ja paattya samana paivana.');
+  });
+
+  it.each([
+    ['minuutti ennen aukeamista', '07:59', '09:00', false],
+    ['tasan aukeamisesta', '08:00', '09:00', true],
+    ['tasan sulkemiseen', '15:00', '16:00', true],
+    ['minuutin yli sulkemisajan', '15:00', '16:01', false],
+  ])('V7: %s', (_, alku, loppu, kelpaa) => {
+    expect(validoiVaraus(varaus(alku, loppu), tila).length === 0).toBe(kelpaa);
   });
 });
 

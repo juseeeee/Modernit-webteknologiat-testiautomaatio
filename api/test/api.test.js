@@ -49,13 +49,13 @@ describe('GET', () => {
 describe('POST /api/varaukset', () => {
   it('luo varauksen ja tallentaa sen tiedostoon', async () => {
     const vastaus = await request(app).post('/api/varaukset').send(uusi());
-    console.log(vastaus.body);
     expect(vastaus.status).toBe(201);
     expect(vastaus.body).toMatchObject({ tila: 'A101', varaaja: 'Testi Testinen' });
 
     const data = JSON.parse(await readFile(tiedosto, 'utf8'));
     expect(data.varaukset.some((v) => v.id === vastaus.body.id)).toBe(true);
   });
+
   it('palauttaa 409 paallekkaiselle varaukselle eika tallenna', async () => {
     const vastaus = await request(app).post('/api/varaukset')
       .send(uusi({ alku: '2026-10-20T09:00', loppu: '2026-10-20T10:30' }));
@@ -71,6 +71,7 @@ describe('POST /api/varaukset', () => {
       .send(uusi({ alku: '2026-10-20T09:45', loppu: '2026-10-20T10:00' }));
     expect(vastaus.status).toBe(201);
   });
+
   it('palauttaa 400 ja virheet kelvottomalle varaukselle', async () => {
     const vastaus = await request(app).post('/api/varaukset').send(uusi({ varaaja: '' }));
     expect(vastaus.status).toBe(400);
@@ -87,7 +88,7 @@ describe('POST /api/varaukset', () => {
       .set('Content-Type', 'application/json').send('{"tila": ');
     expect(vastaus.status).toBe(400);
   });
-  
+
   it('kaksi yhtaaikaista samaa varausta: vain toinen menee lapi', async () => {
     const [eka, toka] = await Promise.all([
       request(app).post('/api/varaukset').send(uusi()),
